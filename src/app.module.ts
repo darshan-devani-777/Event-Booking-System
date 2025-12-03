@@ -41,7 +41,7 @@ import { Booking } from './booking/booking.entity';
     SeederModule,
     EventModule,
     TicketModule,
-    BookingModule    
+    BookingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

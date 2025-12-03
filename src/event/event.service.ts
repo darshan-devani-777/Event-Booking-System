@@ -7,6 +7,7 @@ import { UpdateEventDto } from './dto/update-event.dto';
 import { User } from '../user/user.entity';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class EventService {
@@ -15,6 +16,7 @@ export class EventService {
     private eventRepository: Repository<Event>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    private notificationsService: NotificationsService,
   ) {}
 
   async create(createEventDto: CreateEventDto, createdBy: number) {
@@ -40,6 +42,11 @@ export class EventService {
       });
 
       const savedEvent = await this.eventRepository.save(event);
+
+      await this.notificationsService.sendNotification(
+        'New Event Posted',
+        `A new event, "${savedEvent.title}", has been posted! Check it out!`,
+      );
 
       return {
         statusCode: 201,
@@ -181,6 +188,11 @@ export class EventService {
       const freshEvent = await this.eventRepository.findOneOrFail({
         where: { id },
       });
+
+      await this.notificationsService.sendNotification(
+        'Event Updated',
+        `The event "${freshEvent.title}" has been updated. Check the new details!`,
+      );
 
       return {
         statusCode: 200,
